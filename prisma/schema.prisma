@@ -12,21 +12,23 @@ datasource db {
 }
 
 model Lead {
-  id                Int             @id @default(autoincrement())
-  name              String?
-  email             String?
-  phone             String
-  documentNumber    String?
-  searchTerm        String?
-  leadType          String? // e.g., 'WhatsApp', 'Organic'
-  requiresFinancing Boolean         @default(false)
-  willingToQualify  Boolean         @default(false)
-  hasTradeInVehicle Boolean         @default(false)
-  tradeInVehicle    TradeInVehicle? @relation(fields: [tradeInVehicleId], references: [id])
-  tradeInVehicleId  Int?            @unique // ✅ Aquí agregamos @unique
-  business          Business        @relation(fields: [businessId], references: [id])
-  businessId        Int
-  createdAt         DateTime        @default(now())
+  id                    Int             @id @default(autoincrement())
+  name                  String?
+  email                 String?
+  phone                 String
+  documentNumber        String?
+  searchTerm            String?
+  leadType              String?                              // e.g., 'WhatsApp', 'Organic'
+  requiresFinancing     Boolean         @default(false)
+  willingToQualify      Boolean         @default(false)
+  hasTradeInVehicle     Boolean         @default(false)
+  salesChatId           String          @unique              // ID único del chat
+  productInterestSummary String?                             // Resumen IA del producto que solicitó
+  tradeInVehicle        TradeInVehicle? @relation(fields: [tradeInVehicleId], references: [id])
+  tradeInVehicleId      Int?            @unique
+  business              Business        @relation(fields: [businessId], references: [id])
+  businessId            Int
+  createdAt             DateTime        @default(now())
 }
 
 model TradeInVehicle {
