@@ -1,0 +1,49 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Lead {
+  id                Int             @id @default(autoincrement())
+  name              String?
+  email             String?
+  phone             String
+  documentNumber    String?
+  searchTerm        String?
+  leadType          String? // e.g., 'WhatsApp', 'Organic'
+  requiresFinancing Boolean         @default(false)
+  willingToQualify  Boolean         @default(false)
+  hasTradeInVehicle Boolean         @default(false)
+  tradeInVehicle    TradeInVehicle? @relation(fields: [tradeInVehicleId], references: [id])
+  tradeInVehicleId  Int?            @unique // ✅ Aquí agregamos @unique
+  business          Business        @relation(fields: [businessId], references: [id])
+  businessId        Int
+  createdAt         DateTime        @default(now())
+}
+
+model TradeInVehicle {
+  id        Int      @id @default(autoincrement())
+  brand     String
+  model     String
+  chassis   String
+  photos    String[] // array of photo URLs
+  lead      Lead?    @relation // Relación inversa
+  createdAt DateTime @default(now())
+}
+
+model Business {
+  id        Int      @id @default(autoincrement())
+  name      String
+  token     String   @unique
+  leads     Lead[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
