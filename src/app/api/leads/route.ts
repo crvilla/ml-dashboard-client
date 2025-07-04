@@ -87,3 +87,49 @@ export async function POST(req: NextRequest) {
     )
   }
 }
+
+export async function GET(req: NextRequest) {
+  const authError = await validateBusinessToken(req)
+  if (authError && 'status' in authError) return authError
+
+  const { business } = authError as { business: { id: number } }
+
+  const url = new URL(req.url)
+  const salesChatId = url.searchParams.get('salesChatId')
+
+  if (!salesChatId) {
+    return NextResponse.json(
+      { error: 'salesChatId is required' },
+      { status: 400 }
+    )
+  }
+
+  try {
+    const lead = await prisma.lead.findUnique({
+      where: { salesChatId },
+      include: {
+        tradeInVehicle: true,
+        business: true,
+      },
+    })
+
+    if (!lead || lead.businessId !== business.id) {
+      return NextResponse.json(
+        { status: 'not_created', lead: null },
+        { status: 200 }
+      )
+    }
+
+    return NextResponse.json(
+      { status: 'created', lead },
+      { status: 200 }
+    )
+  } catch (error) {
+    console.error('Error fetching lead:', error)
+    return NextResponse.json(
+      { error: 'Something went wrong' },
+      { status: 500 }
+    )
+  }
+}
+
