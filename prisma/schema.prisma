@@ -33,6 +33,7 @@ model Lead {
 
 model TradeInVehicle {
   id        Int      @id @default(autoincrement())
+  name     String
   brand     String
   model     String
   chassis   String
