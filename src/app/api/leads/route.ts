@@ -12,6 +12,7 @@ export async function POST(req: NextRequest) {
   const {
     salesChatId,
     name,
+    fullName,
     email,
     phone,
     documentNumber,
@@ -41,6 +42,7 @@ export async function POST(req: NextRequest) {
         where: { salesChatId },
         data: {
           name: name ?? existingLead.name,
+          fullName: fullName ?? existingLead.fullName,
           email: email ?? existingLead.email,
           phone: phone ?? existingLead.phone,
           documentNumber: documentNumber ?? existingLead.documentNumber,
@@ -65,6 +67,7 @@ export async function POST(req: NextRequest) {
       data: {
         salesChatId,
         name,
+        fullName,
         email,
         phone,
         documentNumber,
