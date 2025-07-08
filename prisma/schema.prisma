@@ -18,16 +18,18 @@ model Lead {
   phone                 String
   documentNumber        String?
   searchTerm            String?
-  leadType              String?                              // e.g., 'WhatsApp', 'Organic'
+  leadType              String?                              
   requiresFinancing     Boolean         @default(false)
   willingToQualify      Boolean         @default(false)
   hasTradeInVehicle     Boolean         @default(false)
-  salesChatId           String          @unique              // ID único del chat
-  productInterestSummary String?                             // Resumen IA del producto que solicitó
+  calledClient          Boolean         @default(false)
+  salesChatId           String          @unique
+  productInterestSummary String?
   tradeInVehicle        TradeInVehicle? @relation(fields: [tradeInVehicleId], references: [id])
   tradeInVehicleId      Int?            @unique
   business              Business        @relation(fields: [businessId], references: [id])
   businessId            Int
+  appointments          Appointment?    // <- Campo inverso agregado
   createdAt             DateTime        @default(now())
 }
 
@@ -40,6 +42,25 @@ model TradeInVehicle {
   photos    String[] // array of photo URLs
   lead      Lead?    @relation // Relación inversa
   createdAt DateTime @default(now())
+}
+
+enum AppointmentStatus {
+  SCHEDULED     // Agendada
+  CONFIRMED     // Confirmada por el cliente
+  CANCELLED     // Cancelada
+  COMPLETED     // Atendida por el vendedor
+  NO_SHOW       // Cliente no asistió
+  RESCHEDULED   // Se reagendó
+}
+
+model Appointment {
+  id          Int                @id @default(autoincrement())
+  lead        Lead               @relation(fields: [leadId], references: [id])
+  leadId      Int               @unique
+  date        DateTime
+  notes       String?
+  status      AppointmentStatus @default(SCHEDULED)
+  createdAt   DateTime          @default(now())
 }
 
 model Business {

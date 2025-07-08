@@ -21,6 +21,7 @@ export async function POST(req: NextRequest) {
     willingToQualify,
     hasTradeInVehicle,
     productInterestSummary,
+    calledClient,
   } = body
 
   if (!salesChatId || !phone) {
@@ -53,6 +54,7 @@ export async function POST(req: NextRequest) {
             hasTradeInVehicle ?? existingLead.hasTradeInVehicle,
           productInterestSummary:
             productInterestSummary ?? existingLead.productInterestSummary,
+          calledClient: calledClient ?? existingLead.calledClient,
         },
       })
 
@@ -72,6 +74,7 @@ export async function POST(req: NextRequest) {
         willingToQualify: willingToQualify ?? false,
         hasTradeInVehicle: hasTradeInVehicle ?? false,
         productInterestSummary,
+        calledClient: calledClient ?? false,
         business: {
           connect: { id: business.id },
         },
