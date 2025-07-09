@@ -8,7 +8,7 @@ export async function POST(req: NextRequest) {
   const { business } = authError as { business: { id: number } }
 
   const body = await req.json()
-  const { leadId, salesChatId, name, brand, model, chassis } = body
+  const { leadId, salesChatId, name, brand, model, chassis, year } = body
 
   if (!leadId && !salesChatId) {
     return NextResponse.json({ error: 'leadId or salesChatId is required' }, { status: 400 })
@@ -38,6 +38,7 @@ export async function POST(req: NextRequest) {
           brand: brand ?? existingVehicle.brand,
           model: model ?? existingVehicle.model,
           chassis: chassis ?? existingVehicle.chassis,
+          year: year ?? existingVehicle.year,
         },
       })
 
@@ -50,6 +51,7 @@ export async function POST(req: NextRequest) {
         brand: brand ?? '',
         model: model ?? '',
         chassis: chassis ?? '',
+        year: year ?? null,
         lead: { connect: { id: lead.id } },
       },
     })

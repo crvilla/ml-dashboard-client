@@ -40,6 +40,7 @@ model TradeInVehicle {
   brand     String
   model     String
   chassis   String
+  year      String?
   photos    String[] // array of photo URLs
   lead      Lead?    @relation // Relación inversa
   createdAt DateTime @default(now())
