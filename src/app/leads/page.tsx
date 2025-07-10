@@ -1,6 +1,9 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Filters from './components/Filters'
+import LeadsTable from './components/LeadsTable'
+import Pagination from './components/Pagination'
 
 type TradeInVehicle = {
   name: string | null
@@ -18,91 +21,101 @@ type Lead = {
   leadType: string | null
   productInterestSummary: string | null
   createdAt: string
+  requiresFinancing: boolean
   tradeInVehicle: TradeInVehicle | null
+  salesChatId: string
+  salesChatStatus: string
 }
 
 export default function LeadsPage() {
+  const [page, setPage] = useState(1)
+  const [total, setTotal] = useState(0)
+  const [isLoading, setIsLoading] = useState(false)
+  const leadsPerPage = 50
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc')
+
+
   const [leads, setLeads] = useState<Lead[]>([])
   const [filters, setFilters] = useState({
-    leadType: '',
-    name: '',
-    documentNumber: '',
-    productInterestSummary: '',
+    searchTerm: '',
+    fromDate: '',
+    toDate: '',
   })
 
-  useEffect(() => {
-    const fetchLeads = async () => {
-      const params = new URLSearchParams(filters).toString()
-      const res = await fetch(`/api/business/leads?${params}`, {
+  const fetchLeads = async (pageNumber: number) => {
+    setIsLoading(true)
+
+    const params = new URLSearchParams({
+      page: pageNumber.toString(),
+      limit: leadsPerPage.toString(),
+    })
+
+    if (filters.searchTerm) params.append('searchTerm', filters.searchTerm)
+    if (filters.fromDate) params.append('fromDate', filters.fromDate)
+    if (filters.toDate) params.append('toDate', filters.toDate)
+    params.append('order', sortOrder)
+  
+
+    try {
+      const res = await fetch(`/api/business/leads/all?${params.toString()}`, {
         headers: {
           'x-business-token': '013e914527285867069c813676c5560204f38685773a1322',
         },
       })
 
-      if (!res.ok) {
-        console.error('Error fetching leads')
-        return
-      }
+      if (!res.ok) throw new Error('Error fetching leads')
 
       const data = await res.json()
-      setLeads(data)
+      setLeads(data.leads)
+      setTotal(data.total)
+    } catch (err) {
+      console.error(err)
+    } finally {
+      setIsLoading(false)
     }
+  }
+  
+  useEffect(() => {
+    fetchLeads(page)
+  }, [sortOrder])
 
-    fetchLeads()
+
+  useEffect(() => {
+    fetchLeads(page)
   }, [filters])
 
+  useEffect(() => {
+    fetchLeads(page)
+  }, [page])
+
+  const handleFilterChange = (key: string, value: string) => {
+    setFilters((prev) => ({ ...prev, [key]: value }))
+  }
+
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold mb-4">Leads</h1>
+    <div className="p-6 max-w-screen-2xl mx-auto">
+      <h1 className="text-2xl font-bold mb-4 text-orange-600">Leads Calificados</h1>
 
-      <div className="grid grid-cols-4 gap-4 mb-4">
-        {Object.entries(filters).map(([key, value]) => (
-          <input
-            key={key}
-            placeholder={key}
-            className="border p-2 rounded"
-            value={value}
-            onChange={(e) =>
-              setFilters((prev) => ({ ...prev, [key]: e.target.value }))
-            }
+      <Filters filters={filters} onChange={handleFilterChange} />
+
+      {isLoading ? (
+        <div className="flex justify-center items-center h-64">
+          <div className="w-12 h-12 border-4 border-orange-500 border-t-transparent rounded-full animate-spin" />
+        </div>
+      ) : (
+        <>
+          <LeadsTable leads={leads} onSortToggle={() => {
+            setSortOrder((prev) => (prev === 'asc' ? 'desc' : 'asc'))
+          }} sortOrder={sortOrder} />
+
+          <Pagination
+            page={page}
+            total={total}
+            perPage={leadsPerPage}
+            onPageChange={setPage}
           />
-        ))}
-      </div>
-
-      <table className="w-full border text-sm">
-        <thead>
-          <tr className="bg-gray-100">
-            <th className="border p-2">Nombre</th>
-            <th className="border p-2">Teléfono</th>
-            <th className="border p-2">Documento</th>
-            <th className="border p-2">Tipo</th>
-            <th className="border p-2">Producto</th>
-            <th className="border p-2">Vehículo</th>
-            <th className="border p-2">Fecha</th>
-          </tr>
-        </thead>
-        <tbody>
-          {leads.map((lead) => (
-            <tr key={lead.id}>
-              <td className="border p-2">{lead.name || '-'}</td>
-              <td className="border p-2">{lead.phone}</td>
-              <td className="border p-2">{lead.documentNumber || '-'}</td>
-              <td className="border p-2">{lead.leadType || '-'}</td>
-              <td className="border p-2">
-                {lead.productInterestSummary?.slice(0, 50) || '-'}
-              </td>
-              <td className="border p-2">
-                {lead.tradeInVehicle
-                  ? `${lead.tradeInVehicle.name ?? ''} / ${lead.tradeInVehicle.brand ?? ''} / ${lead.tradeInVehicle.model ?? ''} / ${lead.tradeInVehicle.chassis ?? ''}`
-                  : '-'}
-              </td>
-              <td className="border p-2">
-                {new Date(lead.createdAt).toLocaleString('es-CO')}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+        </>
+      )}
     </div>
   )
 }
