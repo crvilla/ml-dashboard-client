@@ -5,9 +5,10 @@ type FiltersProps = {
     toDate: string
   }
   onChange: (key: string, value: string) => void
+  isLoading: boolean
 }
 
-export default function Filters({ filters, onChange }: FiltersProps) {
+export default function Filters({ filters, onChange, isLoading }: FiltersProps) {
   const handleDownload = async () => {
     const params = new URLSearchParams()
 
@@ -42,6 +43,7 @@ export default function Filters({ filters, onChange }: FiltersProps) {
       <div className="flex flex-col flex-grow min-w-[200px]">
         <label className="text-sm font-medium text-gray-800 mb-1">Buscar</label>
         <input
+          disabled={isLoading}
           type="text"
           placeholder="Nombre, correo, teléfono, etc."
           className="border border-gray-300 p-2 rounded text-sm"
@@ -53,6 +55,7 @@ export default function Filters({ filters, onChange }: FiltersProps) {
       <div className="flex flex-col w-[140px]">
         <label className="text-sm font-medium text-gray-800 mb-1">Desde</label>
         <input
+          disabled={isLoading}
           type="date"
           className="border border-gray-300 p-2 rounded text-sm"
           value={filters.fromDate}
@@ -63,6 +66,7 @@ export default function Filters({ filters, onChange }: FiltersProps) {
       <div className="flex flex-col w-[140px]">
         <label className="text-sm font-medium text-gray-800 mb-1">Hasta</label>
         <input
+          disabled={isLoading}
           type="date"
           className="border border-gray-300 p-2 rounded text-sm"
           value={filters.toDate}
@@ -74,10 +78,12 @@ export default function Filters({ filters, onChange }: FiltersProps) {
         <label className="text-sm font-medium text-transparent mb-1">Descargar</label>
         <button
           onClick={handleDownload}
-          className="bg-orange-500 hover:bg-orange-600 text-white py-2 px-4 rounded text-sm"
+          disabled={isLoading}
+          className={`bg-orange-500 hover:bg-orange-600 text-white py-2 px-4 rounded text-sm font-bold disabled:opacity-50 disabled:cursor-not-allowed`}
         >
           Descargar Excel
         </button>
+
       </div>
     </div>
   )

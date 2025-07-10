@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { validateBusinessToken } from '@/middleware/validateBusiness'
 import ExcelJS from 'exceljs'
+import { Prisma } from '@prisma/client'
 
 export async function GET(req: NextRequest) {
   const authError = await validateBusinessToken(req)
@@ -17,8 +18,9 @@ export async function GET(req: NextRequest) {
   const hasFilters = !!searchTerm || !!fromDate || !!toDate
   const maxExport = hasFilters ? 200 : 100
 
-  // Filtros
-  const where: any = { businessId: business.id }
+  const where: Prisma.LeadWhereInput = {
+    businessId: business.id,
+  }
 
   if (searchTerm.trim() !== '') {
     where.OR = [

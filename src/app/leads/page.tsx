@@ -77,7 +77,7 @@ export default function LeadsPage() {
     <div className="p-6 max-w-screen-2xl mx-auto">
       <h1 className="text-2xl font-bold mb-4 text-orange-600">Leads Calificados</h1>
 
-      <Filters filters={filters} onChange={handleFilterChange} />
+      <Filters filters={filters} onChange={handleFilterChange} isLoading={isLoading} />
 
       {isLoading ? (
         <div className="flex justify-center items-center h-64">
