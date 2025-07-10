@@ -29,7 +29,13 @@ type Lead = {
   salesChatStatus: string
 }
 
-export default function LeadRow({ lead }: { lead: Lead }) {
+export default function LeadRow({
+  lead,
+  onOpenTradeIn,
+}: {
+  lead: Lead
+  onOpenTradeIn: () => void
+}) {
   const [isOpen, setIsOpen] = useState(false)
 
   return (
@@ -58,7 +64,14 @@ export default function LeadRow({ lead }: { lead: Lead }) {
         
         <td className="px-4 py-3 text-center">
           {lead.tradeInVehicle ? (
-            <button className="text-orange-600 hover:text-orange-800" title="Ver parte de pago">
+            <button
+              className="text-orange-600 hover:text-orange-800"
+              title="Ver parte de pago"
+              onClick={(e) => {
+                e.stopPropagation()
+                onOpenTradeIn()
+              }}
+            >
               <Eye className="w-4 h-4" />
             </button>
           ) : (
