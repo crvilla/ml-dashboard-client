@@ -1,42 +1,23 @@
 import { useState } from 'react'
 import { Eye, CalendarClock, ChevronDown } from 'lucide-react'
 import { SALES_CHAT_STATUS_MAP, SALES_CHAT_STATUS_COLORS } from '../constants'
-
-type TradeInVehicle = {
-  name: string | null
-  brand: string | null
-  model: string | null
-  chassis: string | null
-}
-
-type Lead = {
-  id: number
-  name: string | null
-  fullName: string | null
-  email: string | null
-  phone: string
-  documentNumber: string | null
-  searchTerm: string | null
-  leadType: string | null
-  requiresFinancing: boolean
-  willingToQualify: boolean
-  hasTradeInVehicle: boolean
-  calledClient: boolean
-  salesChatId: string
-  productInterestSummary: string | null
-  tradeInVehicle: TradeInVehicle | null
-  createdAt: string
-  salesChatStatus: string
-}
+import { Lead } from '../types'
+import LeadAccordion from './LeadAccordion'
 
 export default function LeadRow({
   lead,
   onOpenTradeIn,
+  onOpenAgenda,
 }: {
   lead: Lead
   onOpenTradeIn: () => void
+  onOpenAgenda: () => void
 }) {
   const [isOpen, setIsOpen] = useState(false)
+
+  const handleViewMessages = () => {
+    console.log('Ir a ver mensajes para:', lead.id)
+  }
 
   return (
     <>
@@ -97,25 +78,11 @@ export default function LeadRow({
       </tr>
 
       {isOpen && (
-        <tr className="bg-gray-50 border-b">
-          <td colSpan={11} className="px-6 py-4 text-sm text-gray-700">
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-              <div><strong>Nombre completo:</strong> {lead.fullName || 'No disponible'}</div>
-              <div><strong>Documento:</strong> {lead.documentNumber || 'No disponible'}</div>
-              <div><strong>Email:</strong> {lead.email || 'No disponible'}</div>
-              <div><strong>Teléfono:</strong> {lead.phone}</div>
-              <div><strong>Tipo de Lead:</strong> {lead.leadType || '-'}</div>
-              <div><strong>Interes:</strong> {lead.searchTerm || '-'}</div>
-              <div><strong>Califica:</strong> {lead.willingToQualify ? 'Sí' : 'No'}</div>
-              <div><strong>Requiere financiación:</strong> {lead.requiresFinancing ? 'Sí' : 'No'}</div>
-              <div><strong>Parte de pago:</strong> {lead.hasTradeInVehicle ? 'Sí' : 'No'}</div>
-              <div><strong>Cliente Agendado:</strong> {lead.calledClient ? 'Sí' : 'No'}</div>
-              <div className="col-span-2">
-                <strong>Resumen del interés:</strong> {lead.productInterestSummary || 'No disponible'}
-              </div>
-            </div>
-          </td>
-        </tr>
+        <LeadAccordion
+          lead={lead}
+          onOpenAgenda={onOpenAgenda}
+          onViewMessages={handleViewMessages}
+        />
       )}
     </>
   )

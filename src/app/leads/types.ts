@@ -29,4 +29,10 @@ export type Sort = {
   field: string
   order: 'asc' | 'desc'
 }
+export type Appointment = {
+  date: string
+  time: string
+  advisor: string
+}
+
 

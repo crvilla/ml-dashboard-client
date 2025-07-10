@@ -1,13 +1,11 @@
 import { useState } from 'react'
 import LeadRow from './LeadRow'
-import { Lead, Sort } from '../types'
+import { Appointment, Lead, Sort } from '../types'
 import TradeInModal from './TradeInModal'
+import AppointmentModal from './AppointmentModal'
 
-export default function LeadsTable({
-  leads,
-  sort,
-  onSortChange,
-}: {
+
+export default function LeadsTable({ leads, sort, onSortChange }: {
   leads: Lead[]
   sort: Sort
   onSortChange: (field: string) => void
@@ -16,17 +14,19 @@ export default function LeadsTable({
   const [tradeInData, setTradeInData] = useState<Lead['tradeInVehicle'] | null>(null)
   const [isLoadingModal, setIsLoadingModal] = useState(false)
 
+  const [agendaOpen, setAgendaOpen] = useState(false)
+  const [agendaLoading, setAgendaLoading] = useState(false)
+  const [appointments, setAppointments] = useState<Appointment[] | null>(null)
+
+
   const isSorted = (field: string) => sort.field === field
-  
+
   const openTradeInModal = async (leadId: number) => {
     setModalOpen(true)
     setIsLoadingModal(true)
-
     try {
       const res = await fetch(`/api/tradeInVehicle?leadId=${leadId}`, {
-        headers: {
-          'x-business-token': '013e914527285867069c813676c5560204f38685773a1322',
-        },
+        headers: { 'x-business-token': '013e914527285867069c813676c5560204f38685773a1322' }
       })
       const data = await res.json()
       setTradeInData(data.tradeInVehicle || null)
@@ -38,6 +38,68 @@ export default function LeadsTable({
     }
   }
 
+const openAgendaModal = async (leadId: number) => {
+  setAgendaOpen(true)
+  setAgendaLoading(true)
+
+  try {
+    const res = await fetch(`/api/appointment?leadId=${leadId}`, {
+      headers: {
+        'x-business-token': '013e914527285867069c813676c5560204f38685773a1322',
+      },
+    })
+
+    if (!res.ok) {
+      const errorBody = await res.text()
+      console.error('API responded with error:', res.status, errorBody)
+      throw new Error('API responded with error')
+    }
+
+    const data = await res.json()
+    const raw = data.appointment
+
+    if (!raw?.date) {
+      throw new Error('La cita no contiene una fecha válida')
+    }
+
+    // Dividir fecha y hora correctamente (soporta espacios o 'T')
+    const partes = raw.date.includes('T')
+      ? raw.date.split('T')
+      : raw.date.split(' ')
+
+    const fecha = partes[0]
+    const hora = partes[1] || '00:00:00'
+
+    const [year, month, day] = fecha.split('-')
+    const horaBonita = hora.slice(0, 5) // "10:00"
+
+    // Formato manual en español
+    const fechaFormateada = `${day} de ${getNombreMes(month)} de ${year}`
+
+    const mapped = [{
+      date: fechaFormateada,
+      time: `${horaBonita} a. m.`, // Opcional: puedes ajustar a "p. m." si la hora > 12
+      advisor: raw.notes || 'No asignado',
+    }]
+
+    setAppointments(mapped)
+  } catch (err) {
+    console.error('Error loading appointments:', err)
+    alert('No se pudo cargar la agenda del cliente')
+  } finally {
+    setAgendaLoading(false)
+  }
+}
+
+  // Función auxiliar para poner el mes en español
+  function getNombreMes(mes: string) {
+    const meses = [
+      'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+      'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'
+    ]
+    return meses[parseInt(mes, 10) - 1]
+  }
+
   return (
     <>
       <div className="overflow-x-auto rounded-lg border border-gray-200">
@@ -45,8 +107,6 @@ export default function LeadsTable({
           <thead className="bg-white shadow-sm sticky top-0 z-10">
             <tr>
               <th className="w-8 px-2 py-3 text-left"></th>
-
-              {/* Columnas ordenables */}
               {[
                 { label: 'Fecha', field: 'createdAt' },
                 { label: 'Nombre', field: 'name' },
@@ -65,15 +125,12 @@ export default function LeadsTable({
                 >
                   <span className="inline-flex items-center gap-1">
                     {label}
-                    {(isSorted(field) || true) && (
-                      <span className="text-xs opacity-0 group-hover:opacity-100 transition-opacity">
-                        {isSorted(field) ? (sort.order === 'asc' ? '↑' : '↓') : '↕'}
-                      </span>
-                    )}
+                    <span className="text-xs opacity-0 group-hover:opacity-100 transition-opacity">
+                      {isSorted(field) ? (sort.order === 'asc' ? '↑' : '↓') : '↕'}
+                    </span>
                   </span>
                 </th>
               ))}
-
               <th className="px-4 py-3 text-left">Producto</th>
               <th className="px-4 py-3 text-left">Teléfono</th>
               <th className="px-4 py-3 text-left">Email</th>
@@ -85,6 +142,7 @@ export default function LeadsTable({
                 key={lead.id}
                 lead={lead}
                 onOpenTradeIn={() => openTradeInModal(lead.id)}
+                onOpenAgenda={() => openAgendaModal(lead.id)}
               />
             ))}
           </tbody>
@@ -96,6 +154,13 @@ export default function LeadsTable({
         onClose={() => setModalOpen(false)}
         tradeIn={tradeInData}
         isLoading={isLoadingModal}
+      />
+
+      <AppointmentModal
+        isOpen={agendaOpen}
+        onClose={() => setAgendaOpen(false)}
+        appointments={appointments}
+        isLoading={agendaLoading}
       />
     </>
   )
