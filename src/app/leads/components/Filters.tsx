@@ -8,27 +8,77 @@ type FiltersProps = {
 }
 
 export default function Filters({ filters, onChange }: FiltersProps) {
+  const handleDownload = async () => {
+    const params = new URLSearchParams()
+
+    if (filters.searchTerm) params.append('searchTerm', filters.searchTerm)
+    if (filters.fromDate) params.append('fromDate', filters.fromDate)
+    if (filters.toDate) params.append('toDate', filters.toDate)
+
+    try {
+      const res = await fetch(`/api/business/leads/export?${params.toString()}`, {
+        headers: {
+          'x-business-token': '013e914527285867069c813676c5560204f38685773a1322',
+        },
+      })
+
+      if (!res.ok) throw new Error('Error descargando archivo')
+
+      const blob = await res.blob()
+      const url = window.URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = 'leads.xlsx'
+      a.click()
+      window.URL.revokeObjectURL(url)
+    } catch (err) {
+      console.error('❌ Error exportando:', err)
+      alert('Error exportando leads')
+    }
+  }
+
   return (
-    <div className="grid grid-cols-3 gap-4 mb-6">
-      <input
-        type="text"
-        placeholder="Buscar"
-        className="border border-gray-300 p-2 rounded text-sm"
-        value={filters.searchTerm}
-        onChange={(e) => onChange('searchTerm', e.target.value)}
-      />
-      <input
-        type="date"
-        className="border border-gray-300 p-2 rounded text-sm"
-        value={filters.fromDate}
-        onChange={(e) => onChange('fromDate', e.target.value)}
-      />
-      <input
-        type="date"
-        className="border border-gray-300 p-2 rounded text-sm"
-        value={filters.toDate}
-        onChange={(e) => onChange('toDate', e.target.value)}
-      />
+    <div className="flex flex-wrap gap-4 mb-6 items-end">
+      <div className="flex flex-col flex-grow min-w-[200px]">
+        <label className="text-sm font-medium text-gray-800 mb-1">Buscar</label>
+        <input
+          type="text"
+          placeholder="Nombre, correo, teléfono, etc."
+          className="border border-gray-300 p-2 rounded text-sm"
+          value={filters.searchTerm}
+          onChange={(e) => onChange('searchTerm', e.target.value)}
+        />
+      </div>
+
+      <div className="flex flex-col w-[140px]">
+        <label className="text-sm font-medium text-gray-800 mb-1">Desde</label>
+        <input
+          type="date"
+          className="border border-gray-300 p-2 rounded text-sm"
+          value={filters.fromDate}
+          onChange={(e) => onChange('fromDate', e.target.value)}
+        />
+      </div>
+
+      <div className="flex flex-col w-[140px]">
+        <label className="text-sm font-medium text-gray-800 mb-1">Hasta</label>
+        <input
+          type="date"
+          className="border border-gray-300 p-2 rounded text-sm"
+          value={filters.toDate}
+          onChange={(e) => onChange('toDate', e.target.value)}
+        />
+      </div>
+
+      <div className="flex flex-col">
+        <label className="text-sm font-medium text-transparent mb-1">Descargar</label>
+        <button
+          onClick={handleDownload}
+          className="bg-orange-500 hover:bg-orange-600 text-white py-2 px-4 rounded text-sm"
+        >
+          Descargar Excel
+        </button>
+      </div>
     </div>
   )
 }
