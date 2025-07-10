@@ -16,8 +16,8 @@ export async function GET(req: NextRequest) {
   const searchTerm = searchParams.get('searchTerm') || ''
   const fromDate = searchParams.get('fromDate') || ''
   const toDate = searchParams.get('toDate') || ''
-  const order = searchParams.get('order') === 'asc' ? 'asc' : 'desc'
-
+  const sortField = searchParams.get('sortField') || 'createdAt'
+  const sortOrder = searchParams.get('sortOrder') === 'asc' ? 'asc' : 'desc'
 
   // Inicializamos filtros
   const where: any = {
@@ -62,7 +62,7 @@ export async function GET(req: NextRequest) {
       prisma.lead.findMany({
         where,
         include: { tradeInVehicle: true },
-        orderBy: { createdAt: order },
+        orderBy: { [sortField]: sortOrder },
         skip,
         take: limit,
       }),

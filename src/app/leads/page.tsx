@@ -32,9 +32,8 @@ export default function LeadsPage() {
   const [total, setTotal] = useState(0)
   const [isLoading, setIsLoading] = useState(false)
   const leadsPerPage = 50
-  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc')
 
-
+  const [sort, setSort] = useState({ field: 'createdAt', order: 'desc' })
   const [leads, setLeads] = useState<Lead[]>([])
   const [filters, setFilters] = useState({
     searchTerm: '',
@@ -42,19 +41,30 @@ export default function LeadsPage() {
     toDate: '',
   })
 
+  const handleSortChange = (field: string) => {
+    setSort((prev) => ({
+      field,
+      order: prev.field === field ? (prev.order === 'asc' ? 'desc' : 'asc') : 'asc',
+    }))
+  }
+
+  const handleFilterChange = (key: string, value: string) => {
+    setFilters((prev) => ({ ...prev, [key]: value }))
+  }
+
   const fetchLeads = async (pageNumber: number) => {
     setIsLoading(true)
 
     const params = new URLSearchParams({
       page: pageNumber.toString(),
       limit: leadsPerPage.toString(),
+      sortField: sort.field,
+      sortOrder: sort.order,
     })
 
     if (filters.searchTerm) params.append('searchTerm', filters.searchTerm)
     if (filters.fromDate) params.append('fromDate', filters.fromDate)
     if (filters.toDate) params.append('toDate', filters.toDate)
-    params.append('order', sortOrder)
-  
 
     try {
       const res = await fetch(`/api/business/leads/all?${params.toString()}`, {
@@ -74,23 +84,11 @@ export default function LeadsPage() {
       setIsLoading(false)
     }
   }
-  
+
+  // Refresca cuando cambian página, filtros o ordenamiento
   useEffect(() => {
     fetchLeads(page)
-  }, [sortOrder])
-
-
-  useEffect(() => {
-    fetchLeads(page)
-  }, [filters])
-
-  useEffect(() => {
-    fetchLeads(page)
-  }, [page])
-
-  const handleFilterChange = (key: string, value: string) => {
-    setFilters((prev) => ({ ...prev, [key]: value }))
-  }
+  }, [page, sort, filters])
 
   return (
     <div className="p-6 max-w-screen-2xl mx-auto">
@@ -104,9 +102,11 @@ export default function LeadsPage() {
         </div>
       ) : (
         <>
-          <LeadsTable leads={leads} onSortToggle={() => {
-            setSortOrder((prev) => (prev === 'asc' ? 'desc' : 'asc'))
-          }} sortOrder={sortOrder} />
+          <LeadsTable
+            leads={leads}
+            sort={sort}
+            onSortChange={handleSortChange}
+          />
 
           <Pagination
             page={page}

@@ -43,10 +43,14 @@ export default function LeadRow({ lead }: { lead: Lead }) {
             className={`w-4 h-4 transition-transform ${isOpen ? 'rotate-180' : ''}`}
           />
         </td>
+        <td className="px-4 py-3">
+          {new Date(lead.createdAt).toLocaleDateString('es-CO', {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+          })}
+        </td>
         <td className="px-4 py-3">{lead.name || '-'}</td>
-        <td className="px-4 py-3">{lead.phone}</td>
-        <td className="px-4 py-3">{lead.email || '-'}</td>
-        <td className="px-4 py-3">{lead.productInterestSummary?.slice(0, 40) || '-'}</td>
         <td className="px-4 py-3">
           {lead.productInterestSummary?.match(/\$ ?([\d,]+)/)?.[0] ?? '-'}
         </td>
@@ -74,9 +78,9 @@ export default function LeadRow({ lead }: { lead: Lead }) {
             )}
           </span>
         </td>
-        <td className="px-4 py-3">
-          {new Date(lead.createdAt).toLocaleString('es-CO')}
-        </td>
+        <td className="px-4 py-3">{lead.productInterestSummary?.slice(0, 40) || '-'}</td>
+        <td className="px-4 py-3">{lead.phone}</td>
+        <td className="px-4 py-3">{lead.email || '-'}</td>
       </tr>
 
       {isOpen && (
