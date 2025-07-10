@@ -4,28 +4,8 @@ import { useEffect, useState } from 'react'
 import Filters from './components/Filters'
 import LeadsTable from './components/LeadsTable'
 import Pagination from './components/Pagination'
+import { Lead,Sort } from './types'
 
-type TradeInVehicle = {
-  name: string | null
-  brand: string | null
-  model: string | null
-  chassis: string | null
-}
-
-type Lead = {
-  id: number
-  name: string | null
-  email: string | null
-  phone: string
-  documentNumber: string | null
-  leadType: string | null
-  productInterestSummary: string | null
-  createdAt: string
-  requiresFinancing: boolean
-  tradeInVehicle: TradeInVehicle | null
-  salesChatId: string
-  salesChatStatus: string
-}
 
 export default function LeadsPage() {
   const [page, setPage] = useState(1)
@@ -33,7 +13,10 @@ export default function LeadsPage() {
   const [isLoading, setIsLoading] = useState(false)
   const leadsPerPage = 50
 
-  const [sort, setSort] = useState({ field: 'createdAt', order: 'desc' })
+  const [sort, setSort] = useState<Sort>({
+    field: 'createdAt',
+    order: 'desc',
+  })
   const [leads, setLeads] = useState<Lead[]>([])
   const [filters, setFilters] = useState({
     searchTerm: '',

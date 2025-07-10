@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { validateBusinessToken } from '@/middleware/validateBusiness'
+import { Prisma } from '@prisma/client'
 
 export async function GET(req: NextRequest) {
   const authError = await validateBusinessToken(req)
@@ -20,9 +21,9 @@ export async function GET(req: NextRequest) {
   const sortOrder = searchParams.get('sortOrder') === 'asc' ? 'asc' : 'desc'
 
   // Inicializamos filtros
-  const where: any = {
-    businessId: business.id,
-  }
+  const where: Prisma.LeadWhereInput = {
+  businessId: business.id,
+}
 
   // Filtro de búsqueda general
   if (searchTerm.trim() !== '') {

@@ -1,11 +1,5 @@
 import LeadRow from './LeadRow'
-
-type Lead = Parameters<typeof LeadRow>[0]['lead']
-
-type Sort = {
-  field: string
-  order: 'asc' | 'desc'
-}
+import { Lead, Sort } from '../types'
 
 export default function LeadsTable({
   leads,
