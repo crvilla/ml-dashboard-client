@@ -9,7 +9,7 @@
     "lint": "next lint",
     "generate": "npm run copy-schema && prisma generate --schema=prisma/schema.prisma",
     "migrate": "npm run copy-schema && prisma migrate dev --schema=prisma/schema.prisma",
-    "copy-schema": "mkdir -p prisma && cp ../mailo-prisma-schema/prisma/schema.prisma prisma/schema.prisma"
+    "copy-schema": "mkdir -p prisma && cp node_modules/mailo-prisma-schema/prisma/schema.prisma prisma/schema.prisma"
   },
   "dependencies": {
     "@headlessui/react": "^2.2.4",
