@@ -4,12 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npm run copy-schema && prisma generate && next build",
+    "build": "prisma generate && next build",
     "start": "next start",
     "lint": "next lint",
+    "copy-schema": "mkdir -p prisma && cp ../mailo-prisma-schema/prisma/schema.prisma prisma/schema.prisma",
     "generate": "npm run copy-schema && prisma generate --schema=prisma/schema.prisma",
-    "migrate": "npm run copy-schema && prisma migrate dev --schema=prisma/schema.prisma",
-    "copy-schema": "mkdir -p prisma && cp node_modules/mailo-prisma-schema/prisma/schema.prisma prisma/schema.prisma"
+    "migrate": "npm run copy-schema && prisma migrate dev --schema=prisma/schema.prisma"
   },
   "dependencies": {
     "@headlessui/react": "^2.2.4",
