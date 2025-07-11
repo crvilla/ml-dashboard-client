@@ -8,7 +8,7 @@ export async function validateBusinessToken(req: NextRequest) {
     return NextResponse.json({ error: 'Missing business token' }, { status: 401 })
   }
 
-  const business = await prisma.business.findUnique({
+  const business = await prisma.businessLead.findUnique({
     where: { token },
   })
 

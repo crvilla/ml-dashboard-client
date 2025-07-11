@@ -11,7 +11,7 @@ export async function POST(request: Request) {
     }
 
     // Validar si el token ya existe
-    const exists = await prisma.business.findUnique({
+    const exists = await prisma.businessLead.findUnique({
       where: { token }
     })
 
@@ -19,7 +19,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'A business with this token already exists' }, { status: 409 })
     }
 
-    const business = await prisma.business.create({
+    const business = await prisma.businessLead.create({
       data: { name, token }
     })
 
