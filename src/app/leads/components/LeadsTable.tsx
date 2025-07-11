@@ -26,7 +26,7 @@ export default function LeadsTable({ leads, sort, onSortChange }: {
     setIsLoadingModal(true)
     try {
       const res = await fetch(`/api/tradeInVehicle?leadId=${leadId}`, {
-        headers: { 'x-business-token': '013e914527285867069c813676c5560204f38685773a1322' }
+        headers: { 'x-business-token': 'e3af0ee21c67545e2736218ff3caef105c415b65ff6a81d4' }
       })
       const data = await res.json()
       setTradeInData(data.tradeInVehicle || null)
@@ -45,7 +45,7 @@ const openAgendaModal = async (leadId: number) => {
   try {
     const res = await fetch(`/api/appointment?leadId=${leadId}`, {
       headers: {
-        'x-business-token': '013e914527285867069c813676c5560204f38685773a1322',
+        'x-business-token': 'e3af0ee21c67545e2736218ff3caef105c415b65ff6a81d4',
       },
     })
 

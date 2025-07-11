@@ -19,7 +19,7 @@ export default function Filters({ filters, onChange, isLoading }: FiltersProps) 
     try {
       const res = await fetch(`/api/business/leads/export?${params.toString()}`, {
         headers: {
-          'x-business-token': '013e914527285867069c813676c5560204f38685773a1322',
+          'x-business-token': 'e3af0ee21c67545e2736218ff3caef105c415b65ff6a81d4',
         },
       })
 

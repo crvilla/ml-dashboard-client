@@ -6,7 +6,6 @@ import LeadsTable from './components/LeadsTable'
 import Pagination from './components/Pagination'
 import { Lead,Sort } from './types'
 
-
 export default function LeadsPage() {
   const [page, setPage] = useState(1)
   const [total, setTotal] = useState(0)
@@ -52,7 +51,7 @@ export default function LeadsPage() {
     try {
       const res = await fetch(`/api/business/leads/all?${params.toString()}`, {
         headers: {
-          'x-business-token': '013e914527285867069c813676c5560204f38685773a1322',
+          'x-business-token': 'e3af0ee21c67545e2736218ff3caef105c415b65ff6a81d4',
         },
       })
 
