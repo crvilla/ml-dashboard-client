@@ -35,17 +35,20 @@ enum Sender {
 }
 
 enum SalesChatStatus {
-  ACTIVE
-  INTERESTED
-  CLEAR_INTEREST
-  QUALIFYING
-  QUALIFIED
-  CLOSED
-  WAITING_DOCS
-  ESCALATED
-  LOST
-  PAUSED_BY_INACTIVITY
-  SHEDULER
+  ACTIVE              // Cliente aún no ha mostrado interés concreto
+  INTERESTED          // Cliente con interés (marca, modelo, precio)
+  CLEAR_INTEREST      // Producto único identificado, IA responde con detalles
+  QUALIFYING          // IA está validando intención de contacto o financiación
+  QUALIFIED           // Cliente calificado, listo para gestión humana
+  WAITING_DOCS        // A la espera de documentos
+  WAITING_INFO        // A la espera de info adicional (ej: ciudad, nombre, etc.)
+  ESCALATED           // Escalado a equipo humano (problema, queja, caso complejo)
+  PAUSED_BY_INACTIVITY // Cliente dejó de responder; conversación congelada
+  SHEDULER            // Agendado para seguimiento posterior
+  CLOSED              // Conversación cerrada sin lead
+  LEAD                // Conversación cerrada y se obtuvo un lead exitoso
+  CLOSED_LEAD          // Conversación cerrada lead que vuelve a empezar
+  LOST                // Conversación terminada, cliente no interesado o rechazó
 }
 
 //
@@ -67,6 +70,7 @@ model Lead {
   fullName               String?
   email                  String?
   phone                  String
+  phoneContact           String?
   documentNumber         String?
   searchTerm             String?
   leadType               String?

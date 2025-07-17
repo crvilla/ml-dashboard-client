@@ -19,6 +19,7 @@ export async function GET(req: NextRequest) {
   const toDate = searchParams.get('toDate') || ''
   const sortField = searchParams.get('sortField') || 'createdAt'
   const sortOrder = searchParams.get('sortOrder') === 'asc' ? 'asc' : 'desc'
+  const apiUrl = process.env.ML_BUSINESS_API_URL
 
   // Inicializamos filtros
   const where: Prisma.LeadWhereInput = {
@@ -77,7 +78,7 @@ export async function GET(req: NextRequest) {
     const enrichedLeads = await Promise.all(
       leads.map(async (lead) => {
         try {
-          const res = await fetch(`https://ml-business-api.vercel.app/api/saleschat/${lead.salesChatId}`, {
+          const res = await fetch(`${apiUrl}/api/saleschat/${lead.salesChatId}`, {
             method: 'GET',
             headers: { 'x-business-token': business.token },
           })
