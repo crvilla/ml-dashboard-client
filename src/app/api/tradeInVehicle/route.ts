@@ -26,6 +26,15 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Lead not found or unauthorized' }, { status: 404 })
     }
 
+    const validFields: Record<string, string | null | undefined> = { name, brand, model, chassis, year }
+    const filteredData = Object.fromEntries(
+      Object.entries(validFields).filter(([, value]) => value !== null && value !== '')
+    )
+
+    if (Object.keys(filteredData).length === 0) {
+      return NextResponse.json({ error: 'At least one vehicle field must be filled' }, { status: 400 })
+    }
+
     const existingVehicle = await prisma.tradeInVehicle.findFirst({
       where: { lead: { id: lead.id } },
     })
@@ -33,13 +42,7 @@ export async function POST(req: NextRequest) {
     if (existingVehicle) {
       const updated = await prisma.tradeInVehicle.update({
         where: { id: existingVehicle.id },
-        data: {
-          name: name ?? existingVehicle.name,
-          brand: brand ?? existingVehicle.brand,
-          model: model ?? existingVehicle.model,
-          chassis: chassis ?? existingVehicle.chassis,
-          year: year ?? existingVehicle.year,
-        },
+        data: filteredData,
       })
 
       return NextResponse.json({ tradeInVehicle: updated, updated: true })
@@ -47,11 +50,7 @@ export async function POST(req: NextRequest) {
 
     const newVehicle = await prisma.tradeInVehicle.create({
       data: {
-        name: name ?? '',
-        brand: brand ?? '',
-        model: model ?? '',
-        chassis: chassis ?? '',
-        year: year ?? null,
+        ...filteredData,
         lead: { connect: { id: lead.id } },
       },
     })

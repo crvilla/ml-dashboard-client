@@ -89,16 +89,17 @@ model Lead {
 }
 
 model TradeInVehicle {
-  id        Int      @id @default(autoincrement())
-  name      String
-  brand     String
-  model     String
-  chassis   String
-  year      String?
+  id        Int       @id @default(autoincrement())
+  name      String?   // Ahora opcional
+  brand     String?   // Ahora opcional
+  model     String?   // Ahora opcional
+  chassis   String?   // Ahora opcional
+  year      String?   // Ya era opcional
   photos    String[]
-  lead      Lead?    @relation
-  createdAt DateTime @default(now())
+  lead      Lead?     @relation
+  createdAt DateTime  @default(now())
 }
+
 
 model Appointment {
   id        Int                @id @default(autoincrement())
