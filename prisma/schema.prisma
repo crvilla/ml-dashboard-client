@@ -80,6 +80,7 @@ model Lead {
   calledClient           Boolean         @default(false)
   salesChatId            String          @unique
   productInterestSummary String?
+  productPrice           String?
   tradeInVehicle         TradeInVehicle? @relation(fields: [tradeInVehicleId], references: [id])
   tradeInVehicleId       Int?            @unique
   business               BusinessLead    @relation(fields: [businessId], references: [id])
