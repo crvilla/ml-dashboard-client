@@ -4,12 +4,15 @@ export const SALES_CHAT_STATUS_MAP: Record<string, string> = {
   CLEAR_INTEREST: 'Interés claro',
   QUALIFYING: 'Calificando',
   QUALIFIED: 'Calificado',
-  CLOSED: 'Cerrado',
   WAITING_DOCS: 'Esperando documentos',
+  WAITING_INFO: 'Esperando información',
   ESCALATED: 'Escalado',
-  LOST: 'Perdido',
   PAUSED_BY_INACTIVITY: 'Pausado por inactividad',
   SHEDULER: 'Agendado',
+  CLOSED: 'Cerrado',
+  LEAD: 'Lead exitoso',
+  CLOSED_LEAD: 'Lead reiniciado',
+  LOST: 'Perdido',
 }
 
 export const SALES_CHAT_STATUS_COLORS: Record<string, string> = {
@@ -18,10 +21,13 @@ export const SALES_CHAT_STATUS_COLORS: Record<string, string> = {
   CLEAR_INTEREST: 'bg-purple-100 text-purple-700',
   QUALIFYING: 'bg-yellow-100 text-yellow-800',
   QUALIFIED: 'bg-green-100 text-green-700',
-  CLOSED: 'bg-gray-200 text-gray-800',
   WAITING_DOCS: 'bg-orange-100 text-orange-700',
+  WAITING_INFO: 'bg-orange-50 text-orange-600',
   ESCALATED: 'bg-red-100 text-red-700',
-  LOST: 'bg-gray-100 text-gray-500 italic',
   PAUSED_BY_INACTIVITY: 'bg-zinc-100 text-zinc-600',
   SHEDULER: 'bg-teal-100 text-teal-700',
+  CLOSED: 'bg-gray-200 text-gray-800',
+  LEAD: 'bg-green-50 text-green-600',
+  CLOSED_LEAD: 'bg-blue-50 text-blue-600',
+  LOST: 'bg-gray-100 text-gray-500 italic',
 }
