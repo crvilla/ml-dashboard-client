@@ -55,13 +55,43 @@ enum SalesChatStatus {
 // -------- LEADS --------
 //
 
+model Role {
+  id        Int             @id @default(autoincrement())
+  name      String          @unique
+  users     BusinessUser[]  @relation("RoleUsers")
+  createdAt DateTime        @default(now())
+}
+
+model BusinessUser {
+  id              Int           @id @default(autoincrement())
+  username        String        @unique
+  password        String
+  changePassword  Boolean       @default(false) // Nuevo campo
+  role            Role          @relation("RoleUsers", fields: [roleId], references: [id])
+  roleId          Int
+  profile         BusinessUserProfile?
+  businessLeads   BusinessLead[] @relation("UserBusinessLeads")
+  createdAt       DateTime      @default(now())
+}
+
+model BusinessUserProfile {
+  id         Int           @id @default(autoincrement())
+  name       String
+  phone      String
+  photoUrl   String?
+  user       BusinessUser  @relation(fields: [userId], references: [id])
+  userId     Int           @unique
+  createdAt  DateTime      @default(now())
+}
+
 model BusinessLead {
-  id        Int      @id @default(autoincrement())
+  id        Int             @id @default(autoincrement())
   name      String
-  token     String   @unique
+  token     String          @unique
   leads     Lead[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  users     BusinessUser[]  @relation("UserBusinessLeads")
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
 }
 
 model Lead {
