@@ -1,5 +1,5 @@
 import { Calendar, MessagesSquare } from 'lucide-react'
-import { Lead } from '../types'
+import { Lead } from '../../types'
 
 export default function LeadAccordion({
   lead,

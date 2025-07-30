@@ -73,27 +73,29 @@ export async function GET(req: NextRequest) {
 
     console.log(`[LEADS FOUND]: ${leads.length}`)
     console.log(`[TOTAL COUNT]: ${total}`)
-
     // Enriquecer leads con estado de chat
     const enrichedLeads = await Promise.all(
       leads.map(async (lead) => {
+        const url = `${apiUrl}/api/saleschat/${lead.salesChatId}`
+        const headers = { 'x-business-token': business.token }
         try {
-          const res = await fetch(`${apiUrl}/api/saleschat/${lead.salesChatId}`, {
+          const res = await fetch(url, {
             method: 'GET',
-            headers: { 'x-business-token': business.token },
+            headers,
           })
-
-          if (!res.ok) return { ...lead, salesChatStatus: 'Error' }
-
-          const externalData = await res.json()
+          const text = await res.text()
+          if (!res.ok) {
+            return { ...lead, salesChatStatus: 'Error' }
+          }
+          const externalData = JSON.parse(text)
           const status = externalData?.salesChat?.status ?? 'Sin estado'
           return { ...lead, salesChatStatus: status }
-        } catch {
+        } catch (error) {
+          console.error('❌ Error fetching salesChat status:', error)
           return { ...lead, salesChatStatus: 'Error' }
         }
       })
     )
-
     return NextResponse.json({ leads: enrichedLeads, total })
   } catch (error) {
     console.error('❌ Error al obtener leads:', error)

@@ -6,9 +6,12 @@ type FiltersProps = {
   }
   onChange: (key: string, value: string) => void
   isLoading: boolean
+  businessToken: string
 }
 
-export default function Filters({ filters, onChange, isLoading }: FiltersProps) {
+
+export default function Filters({ filters, onChange, isLoading, businessToken }: FiltersProps) {
+
   const handleDownload = async () => {
     const params = new URLSearchParams()
 
@@ -19,7 +22,7 @@ export default function Filters({ filters, onChange, isLoading }: FiltersProps) 
     try {
       const res = await fetch(`/api/business/leads/export?${params.toString()}`, {
         headers: {
-          'x-business-token': 'e3af0ee21c67545e2736218ff3caef105c415b65ff6a81d4',
+          'x-business-token': businessToken,
         },
       })
 

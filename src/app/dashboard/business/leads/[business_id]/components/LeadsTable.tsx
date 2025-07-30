@@ -1,14 +1,15 @@
 import { useState } from 'react'
 import LeadRow from './LeadRow'
-import { Appointment, Lead, Sort } from '../types'
+import { Appointment, Lead, Sort } from '../../types'
 import TradeInModal from './TradeInModal'
 import AppointmentModal from './AppointmentModal'
 
 
-export default function LeadsTable({ leads, sort, onSortChange }: {
+export default function LeadsTable({ leads, sort, onSortChange, businessToken }: {
   leads: Lead[]
   sort: Sort
   onSortChange: (field: string) => void
+  businessToken: string
 }) {
   const [modalOpen, setModalOpen] = useState(false)
   const [tradeInData, setTradeInData] = useState<Lead['tradeInVehicle'] | null>(null)
@@ -26,7 +27,7 @@ export default function LeadsTable({ leads, sort, onSortChange }: {
     setIsLoadingModal(true)
     try {
       const res = await fetch(`/api/tradeInVehicle?leadId=${leadId}`, {
-        headers: { 'x-business-token': 'e3af0ee21c67545e2736218ff3caef105c415b65ff6a81d4' }
+        headers: { 'x-business-token': businessToken }
       })
       const data = await res.json()
       setTradeInData(data.tradeInVehicle || null)
@@ -45,7 +46,7 @@ const openAgendaModal = async (leadId: number) => {
   try {
     const res = await fetch(`/api/appointment?leadId=${leadId}`, {
       headers: {
-        'x-business-token': 'e3af0ee21c67545e2736218ff3caef105c415b65ff6a81d4',
+        'x-business-token': businessToken,
       },
     })
 

@@ -1,15 +1,20 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import Filters from './components/Filters'
-import LeadsTable from './components/LeadsTable'
-import Pagination from './components/Pagination'
-import { Lead,Sort } from './types'
+import { useParams } from 'next/navigation'
+import Filters from './Filters'
+import LeadsTable from './LeadsTable'
+import Pagination from './Pagination'
+import { Lead, Sort } from '../../types'
 
-export default function LeadsPage() {
+
+export default function LeadsLayout() {
+  const { business_id } = useParams() as { business_id: string }
+
   const [page, setPage] = useState(1)
   const [total, setTotal] = useState(0)
   const [isLoading, setIsLoading] = useState(false)
+  const [businessToken, setBusinessToken] = useState<string | null>(null)
   const leadsPerPage = 50
 
   const [sort, setSort] = useState<Sort>({
@@ -34,7 +39,29 @@ export default function LeadsPage() {
     setFilters((prev) => ({ ...prev, [key]: value }))
   }
 
-  const fetchLeads = async (pageNumber: number) => {
+  const fetchBusinessToken = async () => {
+    const tokenMatch = document.cookie.match(/authToken=([^;]+)/)
+    const authToken = tokenMatch?.[1]
+    if (!authToken) return
+
+    try {
+      const res = await fetch(`/api/business/id/${business_id}`, {
+        headers: { Authorization: `Bearer ${authToken}` },
+      })
+
+      if (!res.ok) {
+        console.error('No se pudo obtener el token del negocio')
+        return
+      }
+
+      const data = await res.json()
+      setBusinessToken(data.business.token)
+    } catch (err) {
+      console.error('Error al obtener el token del negocio:', err)
+    }
+  }
+
+  const fetchLeads = async (pageNumber: number, token: string) => {
     setIsLoading(true)
 
     const params = new URLSearchParams({
@@ -50,9 +77,7 @@ export default function LeadsPage() {
 
     try {
       const res = await fetch(`/api/business/leads/all?${params.toString()}`, {
-        headers: {
-          'x-business-token': 'e3af0ee21c67545e2736218ff3caef105c415b65ff6a81d4',
-        },
+        headers: { 'x-business-token': token },
       })
 
       if (!res.ok) throw new Error('Error fetching leads')
@@ -67,16 +92,28 @@ export default function LeadsPage() {
     }
   }
 
-  // Refresca cuando cambian página, filtros o ordenamiento
   useEffect(() => {
-    fetchLeads(page)
-  }, [page, sort, filters])
+    fetchBusinessToken()
+  }, [business_id])
+
+  useEffect(() => {
+    if (businessToken) {
+      fetchLeads(page, businessToken)
+    }
+  }, [page, sort, filters, businessToken])
 
   return (
     <div className="p-6 max-w-screen-2xl mx-auto">
       <h1 className="text-2xl font-bold mb-4 text-orange-600">Leads Calificados</h1>
 
-      <Filters filters={filters} onChange={handleFilterChange} isLoading={isLoading} />
+      {businessToken && (
+        <Filters
+          filters={filters}
+          onChange={handleFilterChange}
+          isLoading={isLoading}
+          businessToken={businessToken}
+        />
+      )}
 
       {isLoading ? (
         <div className="flex justify-center items-center h-64">
@@ -84,18 +121,16 @@ export default function LeadsPage() {
         </div>
       ) : (
         <>
-          <LeadsTable
-            leads={leads}
-            sort={sort}
-            onSortChange={handleSortChange}
-          />
+          {businessToken && (
+            <LeadsTable
+              leads={leads}
+              sort={sort}
+              onSortChange={handleSortChange}
+              businessToken={businessToken}
+            />
+          )}
 
-          <Pagination
-            page={page}
-            total={total}
-            perPage={leadsPerPage}
-            onPageChange={setPage}
-          />
+          <Pagination page={page} total={total} perPage={leadsPerPage} onPageChange={setPage} />
         </>
       )}
     </div>

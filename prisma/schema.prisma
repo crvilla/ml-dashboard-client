@@ -69,6 +69,7 @@ model BusinessUser {
   changePassword  Boolean       @default(false) // Nuevo campo
   role            Role          @relation("RoleUsers", fields: [roleId], references: [id])
   roleId          Int
+  token             String?
   profile         BusinessUserProfile?
   businessLeads   BusinessLead[] @relation("UserBusinessLeads")
   createdAt       DateTime      @default(now())

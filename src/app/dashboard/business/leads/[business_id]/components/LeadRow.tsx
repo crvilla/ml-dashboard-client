@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Eye, CalendarClock, ChevronDown } from 'lucide-react'
-import { SALES_CHAT_STATUS_MAP, SALES_CHAT_STATUS_COLORS } from '../constants'
-import { Lead } from '../types'
+import { Lead } from '../../types'
 import LeadAccordion from './LeadAccordion'
+import { SALES_CHAT_STATUS_COLORS, SALES_CHAT_STATUS_MAP } from '../constants'
 
 export default function LeadRow({
   lead,
