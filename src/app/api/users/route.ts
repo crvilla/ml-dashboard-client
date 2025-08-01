@@ -61,9 +61,11 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Missing fields' }, { status: 400 })
     }
 
+    const businessIdInt = parseInt(businessId)
+
     // Validar que el negocio exista y que el token coincida
     const business = await prisma.businessLead.findUnique({
-      where: { id: businessId }
+      where: { id: businessIdInt }
     })
 
     if (!business || business.token !== token) {
@@ -97,7 +99,7 @@ export async function POST(req: Request) {
           connect: { id: role.id }
         },
         businessLeads: {
-          connect: { id: business.id }
+          connect: { id: businessIdInt }
         }
       }
     })
@@ -112,3 +114,4 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }
 }
+
