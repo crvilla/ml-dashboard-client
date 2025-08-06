@@ -60,7 +60,7 @@ export default function DashboardLayout() {
           <DashboardCard title="Financiamiento solicitado" value={data?.requiresFinancingCount ?? '...'} />
           <DashboardCard title="Interés en precalificación" value={data?.willingToQualifyCount ?? '...'} />
           <DashboardCard title="Con vehículo en parte de pago" value={data?.hasTradeInVehicleCount ?? '...'} />
-          <DashboardCard title="Contactados por llamada" value={data?.calledClientCount ?? '...'} />
+          <DashboardCard title="Contactos por llamar" value={data?.calledClientCount ?? '...'} />
           <DashboardCard title="Sin acciones registradas" value={data?.allFalseCount ?? '...'} />
         </div>
       </div>
