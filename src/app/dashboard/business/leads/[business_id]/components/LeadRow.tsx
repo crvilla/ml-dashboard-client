@@ -15,10 +15,6 @@ export default function LeadRow({
 }) {
   const [isOpen, setIsOpen] = useState(false)
 
-  const handleViewMessages = () => {
-    console.log('Ir a ver mensajes para:', lead.id)
-  }
-
   return (
     <>
       <tr
@@ -81,7 +77,6 @@ export default function LeadRow({
         <LeadAccordion
           lead={lead}
           onOpenAgenda={onOpenAgenda}
-          onViewMessages={handleViewMessages}
         />
       )}
     </>

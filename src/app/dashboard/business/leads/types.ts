@@ -7,6 +7,7 @@ export type TradeInVehicle = {
 
 export type Lead = {
   id: number
+  businessId: number
   name: string | null
   fullName: string | null
   email: string | null
