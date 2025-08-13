@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { RocketIcon } from 'lucide-react'
 import DashboardCard from './DashboardCard'
+import SalesChatStatusChart from './SalesChatStatusChart'
 
 interface DashboardData {
   requiresFinancingCount: number
@@ -63,6 +64,8 @@ export default function DashboardLayout() {
           <DashboardCard title="Contactos por llamar" value={data?.calledClientCount ?? '...'} />
           <DashboardCard title="Sin acciones registradas" value={data?.allFalseCount ?? '...'} />
         </div>
+
+        <SalesChatStatusChart />
       </div>
     </div>
   )
