@@ -3,6 +3,7 @@ export type TradeInVehicle = {
   brand: string | null
   model: string | null
   chassis: string | null
+  year: string | null
 }
 
 export type Lead = {
@@ -24,6 +25,7 @@ export type Lead = {
   tradeInVehicle: TradeInVehicle | null
   salesChatId: string
   salesChatStatus: string
+  status: string | null
 }
 
 export type Sort = {
@@ -34,6 +36,13 @@ export type Appointment = {
   date: string
   time: string
   advisor: string
+}
+
+export type Message = {
+  id: number
+  content: string
+  sender: 'AI' | 'USER'
+  createdAt: string
 }
 
 

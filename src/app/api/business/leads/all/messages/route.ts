@@ -59,9 +59,10 @@ export async function GET(req: NextRequest) {
     const data = await res.json()
     console.log('[API] Datos recibidos de API externa:', data)
 
-    return NextResponse.json({ messages: data.salesChat?.messages || [] })
+    return NextResponse.json({ messages: data.salesChat?.messages || [], salesChat: data.salesChat })
   } catch (error) {
     console.error('[API] ❌ Error al llamar API externa de mensajes:', error)
     return NextResponse.json({ error: 'Error interno al obtener mensajes' }, { status: 500 })
   }
+
 }

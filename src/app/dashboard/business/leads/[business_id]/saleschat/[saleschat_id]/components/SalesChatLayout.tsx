@@ -2,40 +2,24 @@
 
 import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
-import LeadInfoPanel from './LeadInfoPanel'
+
 import ChatHistory from './ChatHistory'
-
-
-type LeadInfo = {
-  fullName: string
-  documentNumber: string
-  email: string
-  phone: string
-  leadType: string
-  status: string
-  salesChatStatus: string
-}
+import LeadInfoPanel from './LeadInfoPanel'
+import { Lead as LeadInfo, Message } from '../../../../types'
 
 export default function SalesChatLayout() {
   const { business_id, saleschat_id } = useParams() as { business_id: string; saleschat_id: string }
   const businessId = Number(business_id)
-  const salesChatId = Number(saleschat_id)
 
   const [businessToken, setBusinessToken] = useState<string | null>(null)
   const [loadingToken, setLoadingToken] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  const lead: LeadInfo = {
-    fullName: 'Juan Pérez',
-    documentNumber: '12345678',
-    email: 'juan@example.com',
-    phone: '+1234567890',
-    leadType: 'Interesado',
-    status: 'En contacto',
-    salesChatStatus: 'Activo',
-  }
+  const [lead, setLead] = useState<LeadInfo | null>(null)
+  const [messages, setMessages] = useState<Message[]>([])
+  const [loadingData, setLoadingData] = useState(true)
 
-  // Obtener businessToken desde cookie + fetch
+  // Obtener token del negocio
   useEffect(() => {
     async function fetchBusinessToken() {
       setLoadingToken(true)
@@ -76,7 +60,62 @@ export default function SalesChatLayout() {
     }
   }, [businessId])
 
-  if (loadingToken) {
+  useEffect(() => {
+    async function fetchLeadAndMessages() {
+      if (!businessToken) return
+      setLoadingData(true)
+      setError(null)
+
+      try {
+        // Fetch lead info por salesChatId (string)
+        const leadRes = await fetch(`/api/business/leads/saleschat_id/${saleschat_id}`, {
+          headers: { 'x-business-token': businessToken },
+        })
+
+        if (!leadRes.ok) {
+          const data = await leadRes.json()
+          throw new Error(data.error ?? 'Error al obtener lead')
+        }
+
+        const leadData = await leadRes.json()
+        const leadFromApi: LeadInfo = leadData.lead
+
+        // Fetch mensajes + salesChat status
+        const msgRes = await fetch(
+          `/api/business/leads/all/messages?saleschat_id=${saleschat_id}&business_id=${businessId}`,
+          {
+            headers: { 'x-business-token': businessToken },
+          }
+        )
+
+        if (!msgRes.ok) {
+          const data = await msgRes.json()
+          throw new Error(data.error ?? 'Error al obtener mensajes')
+        }
+
+        const msgData = await msgRes.json()
+
+        setLead({
+          ...leadFromApi,
+          salesChatStatus: msgData.salesChat?.status || 'ACTIVE',
+        })
+
+        setMessages(msgData.messages || [])
+      } catch (err) {
+        if (err instanceof Error) setError(err.message)
+        else setError('Error inesperado')
+      } finally {
+        setLoadingData(false)
+      }
+    }
+
+    if (businessToken && saleschat_id && businessId) {
+      fetchLeadAndMessages()
+    }
+  }, [businessToken, saleschat_id, businessId])
+
+
+  if (loadingToken || loadingData) {
     return (
       <div className="flex justify-center items-center h-screen">
         <div className="w-12 h-12 border-4 border-orange-500 border-t-transparent rounded-full animate-spin" />
@@ -92,14 +131,20 @@ export default function SalesChatLayout() {
     return <p className="p-4 text-red-600">No se encontró token del negocio</p>
   }
 
+  if (!lead) {
+    return <p className="p-4 text-red-600">No se encontró información del lead</p>
+  }
+
   return (
     <div className="flex h-screen p-4 gap-4 bg-gray-50">
       <section className="flex flex-col flex-grow max-w-3xl w-full bg-white rounded shadow overflow-y-auto p-4">
         <h2 className="text-center text-orange-600 font-bold text-2xl mb-6">Historial de mensajes</h2>
-        <ChatHistory businessId={businessId} salesChatId={salesChatId} businessToken={businessToken} />
+        <ChatHistory messages={messages} />
       </section>
 
+   
       <LeadInfoPanel lead={lead} />
+
     </div>
   )
 }
