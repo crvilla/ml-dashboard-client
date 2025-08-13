@@ -43,7 +43,6 @@ export default function LeadInfoPanel({ lead }: { lead: LeadInfo }) {
           { id: 'email', label: 'Email', value: lead.email, type: 'email' },
           { id: 'phone', label: 'Teléfono', value: lead.phone },
           { id: 'leadType', label: 'Tipo de Lead', value: lead.leadType },
-          { id: 'status', label: 'Estado del Lead', value: lead.status },
         ].map(({ id, label, value, type = 'text' }) => (
           <div key={id}>
             <label className="block text-gray-600 mb-1" htmlFor={id}>{label}</label>
@@ -72,19 +71,31 @@ export default function LeadInfoPanel({ lead }: { lead: LeadInfo }) {
         </div>
 
         {/* Booleanos */}
-        <fieldset className="mt-4 border-t pt-4 space-y-2">
-          <legend className="font-semibold text-gray-700">Detalles adicionales</legend>
-          {[
-            { label: 'Requiere Financiamiento', checked: lead.requiresFinancing },
-            { label: 'Dispuesto a Calificar', checked: lead.willingToQualify },
-            { label: 'Tiene Vehículo para Trade-In', checked: lead.hasTradeInVehicle },
-            { label: 'Cliente Llamado', checked: lead.calledClient },
-          ].map(({ label, checked }) => (
-            <label key={label} className="inline-flex items-center gap-2">
-              <input type="checkbox" checked={checked} disabled className="cursor-not-allowed" />
-              {label}
-            </label>
-          ))}
+        <fieldset className="mt-4 border-t pt-4">
+          <legend className="font-semibold text-gray-700 mb-2">Detalles adicionales</legend>
+          <div className="grid grid-cols-2 gap-x-6 gap-y-2">
+            {[
+              { label: 'Requiere Financiamiento', checked: lead.requiresFinancing },
+              { label: 'Dispuesto a Calificar', checked: lead.willingToQualify },
+              { label: 'Tiene Vehículo para Trade-In', checked: lead.hasTradeInVehicle },
+              { label: 'Cliente Llamado', checked: lead.calledClient },
+            ].map(({ label, checked }) => (
+              <label
+                key={label}
+                className={`flex items-center gap-2 px-3 py-1 rounded cursor-not-allowed
+                  ${checked ? 'bg-orange-500 text-white' : 'bg-gray-100 text-gray-700'}`}
+              >
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  disabled
+                  className={`cursor-not-allowed rounded border-gray-300
+                    ${checked ? 'bg-orange-500 border-orange-600 checked:bg-orange-500' : 'bg-white'}`}
+                />
+                {label}
+              </label>
+            ))}
+          </div>
         </fieldset>
 
         {/* Acordeón Vehículo para Trade-In */}
