@@ -78,7 +78,7 @@ export default function LeadInfoPanel({ lead }: { lead: LeadInfo }) {
               { label: 'Requiere Financiamiento', checked: lead.requiresFinancing },
               { label: 'Dispuesto a Calificar', checked: lead.willingToQualify },
               { label: 'Tiene Vehículo para Trade-In', checked: lead.hasTradeInVehicle },
-              { label: 'Cliente Llamado', checked: lead.calledClient },
+              { label: 'Llamar a Cliente', checked: lead.calledClient },
             ].map(({ label, checked }) => (
               <label
                 key={label}
