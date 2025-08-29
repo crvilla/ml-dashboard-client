@@ -51,7 +51,6 @@ export async function GET(req: NextRequest) {
   }
 }
 
-
 export async function POST(req: Request) {
   try {
     const body = await req.json()
@@ -72,8 +71,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Invalid business or token' }, { status: 401 })
     }
 
-    // Buscar el role
-    const role = await prisma.role.findUnique({
+    // Buscar el role (ahora RoleLeads)
+    const role = await prisma.roleLeads.findUnique({
       where: { name: roleName }
     })
 
@@ -114,4 +113,3 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }
 }
-

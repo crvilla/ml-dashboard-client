@@ -55,7 +55,7 @@ enum SalesChatStatus {
 // -------- LEADS --------
 //
 
-model Role {
+model RoleLeads {
   id        Int             @id @default(autoincrement())
   name      String          @unique
   users     BusinessUser[]  @relation("RoleUsers")
@@ -67,9 +67,9 @@ model BusinessUser {
   username        String        @unique
   password        String
   changePassword  Boolean       @default(false) // Nuevo campo
-  role            Role          @relation("RoleUsers", fields: [roleId], references: [id])
+  role            RoleLeads     @relation("RoleUsers", fields: [roleId], references: [id])
   roleId          Int
-  token             String?
+  token           String?
   profile         BusinessUserProfile?
   businessLeads   BusinessLead[] @relation("UserBusinessLeads")
   createdAt       DateTime      @default(now())
@@ -132,15 +132,14 @@ model TradeInVehicle {
   createdAt DateTime  @default(now())
 }
 
-
 model Appointment {
   id        Int                @id @default(autoincrement())
   lead      Lead               @relation(fields: [leadId], references: [id])
   leadId    Int                @unique
   date      DateTime
   notes     String?
-  status    AppointmentStatus @default(SCHEDULED)
-  createdAt DateTime          @default(now())
+  status    AppointmentStatus  @default(SCHEDULED)
+  createdAt DateTime           @default(now())
 }
 
 //

@@ -11,12 +11,12 @@ async function main() {
   ]
 
   for (const role of roles) {
-    const existingRole = await prisma.role.findUnique({
+    const existingRole = await prisma.roleLeads.findUnique({
       where: { name: role.name }
     })
 
     if (!existingRole) {
-      await prisma.role.create({ data: role })
+      await prisma.roleLeads.create({ data: role })
       console.log(`🆕 Rol creado: ${role.name}`)
     } else {
       console.log(`✅ Rol ya existe: ${role.name}`)
