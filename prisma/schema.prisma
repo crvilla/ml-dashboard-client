@@ -195,3 +195,222 @@ model SalesChat {
   messages           Message[]
   loopEdit           Int              @default(0)
 }
+
+//
+// -------- ADMIN --------
+//
+
+model RoleAdmin {
+  id    String @id @default(cuid())
+  name  String @unique
+  users UserAdmin[]
+}
+
+model UserAdmin {
+  id             String   @id @default(cuid())
+  user_name      String   @unique
+  email          String?  @unique
+  phone          String?
+  password       String
+  changePassword Boolean  @default(true)
+  roleId         String
+  role           RoleAdmin @relation(fields: [roleId], references: [id])
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+enum ApiIntegrationStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+enum WSEnvironment {
+  DEV
+  TEST
+  PROD
+}
+
+model BusinessAdmin {
+  id              String                   @id @default(cuid())
+  name            String
+  slug            String                   @unique
+  status          BusinessStatus           @default(PENDING)
+  apiKeyPrivate   String                   @unique
+  webhookToken    String?
+  webhookURL      String?
+  createdAt       DateTime                 @default(now())
+  updatedAt       DateTime                 @updatedAt
+  whatsappConfigs BusinessWhatsappConfig[]
+  apiIntegrations BusinessApiIntegration[]
+  bots            BusinessBot[]
+  verticalId      String?
+  vertical        Vertical? @relation(fields: [verticalId], references: [id])
+  activeVariables BusinessActiveVariable[]
+}
+
+model BusinessApiIntegration {
+  id           String                @id @default(cuid())
+  businessId   String
+  business     BusinessAdmin         @relation(fields: [businessId], references: [id])
+  apiId        String
+  api          ApiIntegrationCatalog @relation(fields: [apiId], references: [id], name: "ApiCatalogRelation")
+  externalId   String
+  publicApiKey String                @unique
+  status       ApiIntegrationStatus  @default(INACTIVE)
+  botId        String?
+  bot          BusinessBot?          @relation(fields: [botId], references: [id])
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+
+  subApis BusinessSubApi[] @relation("SubApisFromChat")
+
+  @@unique([businessId, apiId])
+}
+
+model BusinessSubApi {
+  id         String                 @id @default(cuid())
+  apiChatId  String
+  apiChat    BusinessApiIntegration @relation("SubApisFromChat", fields: [apiChatId], references: [id])
+  apiId      String
+  api        ApiIntegrationCatalog  @relation(fields: [apiId], references: [id])
+  externalId String
+  status     ApiIntegrationStatus   @default(INACTIVE)
+  createdAt  DateTime               @default(now())
+  updatedAt  DateTime               @updatedAt
+
+  @@unique([apiChatId, apiId])
+}
+
+model ApiIntegrationCatalog {
+  id        String          @id @default(cuid())
+  name      String
+  baseUrl   String
+  type      EnvironmentType
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  apiIntegrations BusinessApiIntegration[] @relation(name: "ApiCatalogRelation")
+  subApis         BusinessSubApi[]
+
+  @@unique([name, type])
+}
+
+enum EnvironmentType {
+  DEV
+  PROD
+}
+
+model BusinessWhatsappConfig {
+  id                    String        @id @default(cuid())
+  name                  String
+  businessId            String
+  business              BusinessAdmin @relation(fields: [businessId], references: [id])
+  wabaId                String
+  phoneNumberId         String
+  senderPhoneNumber     String
+  accessToken           String
+  environment           WSEnvironment
+  testDestinationNumber String?
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+  bots                  BusinessBot[]
+}
+
+enum VariableType {
+  STRING
+  NUMBER
+  BOOLEAN
+  ENUM
+  DATE
+}
+
+model Vertical {
+  id         String   @id @default(cuid())
+  name       String
+  slug       String   @unique
+  label      String
+  variables  VerticalVariable[]
+  businesses BusinessAdmin[]
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model VerticalVariable {
+  id         String       @id @default(cuid())
+  verticalId String
+  vertical   Vertical     @relation(fields: [verticalId], references: [id])
+
+  name       String
+  slug       String
+  label      String
+
+  type       VariableType
+  required   Boolean      @default(false)
+
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  businessActiveVariables BusinessActiveVariable[]
+
+  @@unique([verticalId, slug])
+}
+
+model BusinessActiveVariable {
+  id                 String           @id @default(cuid())
+  businessId         String
+  business           BusinessAdmin    @relation(fields: [businessId], references: [id])
+  verticalVariableId String
+  verticalVariable   VerticalVariable @relation(fields: [verticalVariableId], references: [id])
+  apiFieldName       String
+  isFilterable       Boolean          @default(true)
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  @@unique([businessId, verticalVariableId])
+}
+
+model BusinessBot {
+  id                   String                 @id @default(cuid())
+  name                 String
+  description          String?
+  simulatedPhone       String?
+  webhookURL           String
+  webhookTestURL       String?
+  whatsappWebhookToken String?
+  whatsappWebhookPath  String?
+
+  businessId           String
+  business             BusinessAdmin          @relation(fields: [businessId], references: [id])
+  whatsappConfigId     String
+  whatsappConfig       BusinessWhatsappConfig @relation(fields: [whatsappConfigId], references: [id])
+  apiIntegrations      BusinessApiIntegration[]
+
+  activeEventTypes     BusinessBotEventType[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model WebhookEventType {
+  id             String   @id @default(cuid())
+  type           String
+  label          String
+  webhookURL     String?
+  webhookTestURL String?
+  active         Boolean  @default(false)
+  createdAt      DateTime @default(now())
+
+  bots           BusinessBotEventType[]
+}
+
+model BusinessBotEventType {
+  id          String           @id @default(cuid())
+  bot         BusinessBot      @relation(fields: [botId], references: [id])
+  botId       String
+  eventType   WebhookEventType @relation(fields: [eventTypeId], references: [id])
+  eventTypeId String
+  createdAt   DateTime         @default(now())
+
+  @@unique([botId, eventTypeId])
+}
